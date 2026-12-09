@@ -2,7 +2,7 @@
 
 **Inverse Design of Static-Bar Gravity Marble Instruments via Differentiable Pinball Optimization and RL-Guided Lookahead Search**
 
-[Paper (PDF)](paper/MarbleSynth_Paper.pdf) · [9:16 Demo Video (MP4)](paper/marblesynth_tiktok.mp4) · [LaTeX Source](paper/marblesynth_paper.tex) · [1:1 Fabrication Blueprint (SVG)](paper/results/fabrication_blueprint.svg) · [Ablation Data (JSON)](paper/results/ablations.json)
+[Paper (PDF)](paper/MarbleSynth_Paper.pdf) · [9:16 Demo Video (MP4)](paper/marblesynth_tiktok.mp4) · [16:9 Explainer Video (MP4)](paper/marblesynth_demo.mp4) · [LaTeX Source](paper/marblesynth_paper.tex) · [1:1 Fabrication Blueprint (SVG)](paper/results/fabrication_blueprint.svg) · [Ablation Data (JSON)](paper/results/ablations.json)
 
 ---
 
