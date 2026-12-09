@@ -1,0 +1,574 @@
+{
+  "scale_mm_per_unit": 100.0,
+  "elapsed_sec": 280.9,
+  "horizon_regimes": {
+    "Short Coaster (Interstellar, 19n)": {
+      "n_notes": 19,
+      "n_bars": 13,
+      "lyapunov": {
+        "n_bounces": 19,
+        "lyapunov_per_bounce": 0.3514,
+        "amplification_per_bounce": 1.421,
+        "curve_first_30": [
+          {
+            "bounce": 1,
+            "mean_amp": 3.88
+          },
+          {
+            "bounce": 2,
+            "mean_amp": 4.68
+          },
+          {
+            "bounce": 3,
+            "mean_amp": 1.38
+          },
+          {
+            "bounce": 4,
+            "mean_amp": 1.18
+          },
+          {
+            "bounce": 5,
+            "mean_amp": 0.63
+          },
+          {
+            "bounce": 6,
+            "mean_amp": 2.31
+          },
+          {
+            "bounce": 7,
+            "mean_amp": 0.6
+          },
+          {
+            "bounce": 8,
+            "mean_amp": 11.15
+          },
+          {
+            "bounce": 9,
+            "mean_amp": 6.64
+          },
+          {
+            "bounce": 10,
+            "mean_amp": 20.87
+          },
+          {
+            "bounce": 11,
+            "mean_amp": 17.87
+          },
+          {
+            "bounce": 12,
+            "mean_amp": 79.03
+          },
+          {
+            "bounce": 13,
+            "mean_amp": 67.12
+          },
+          {
+            "bounce": 14,
+            "mean_amp": 231.34
+          },
+          {
+            "bounce": 15,
+            "mean_amp": 1.62
+          },
+          {
+            "bounce": 16,
+            "mean_amp": 84.91
+          },
+          {
+            "bounce": 17,
+            "mean_amp": 1233.66
+          },
+          {
+            "bounce": 18,
+            "mean_amp": 396.47
+          },
+          {
+            "bounce": 19,
+            "mean_amp": 1958.16
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "CNC Machined",
+          "sigma_mm": 0.05,
+          "sigma_deg": 0.02,
+          "exact_seq_survival_pct": 1.0,
+          "tight_timing_survival_pct": 1.0,
+          "mean_correct_prefix": 11.03,
+          "n_target": 19,
+          "mean_mae_ms_survived": 0.59
+        },
+        {
+          "tier": "Laser-Cut Acrylic",
+          "sigma_mm": 0.15,
+          "sigma_deg": 0.08,
+          "exact_seq_survival_pct": 0.0,
+          "tight_timing_survival_pct": 0.0,
+          "mean_correct_prefix": 9.48,
+          "n_target": 19,
+          "mean_mae_ms_survived": null
+        },
+        {
+          "tier": "Fine 3D Print",
+          "sigma_mm": 0.3,
+          "sigma_deg": 0.15,
+          "exact_seq_survival_pct": 0.0,
+          "tight_timing_survival_pct": 0.0,
+          "mean_correct_prefix": 9.0,
+          "n_target": 19,
+          "mean_mae_ms_survived": null
+        },
+        {
+          "tier": "Standard 3D Print",
+          "sigma_mm": 0.5,
+          "sigma_deg": 0.25,
+          "exact_seq_survival_pct": 0.0,
+          "tight_timing_survival_pct": 0.0,
+          "mean_correct_prefix": 9.15,
+          "n_target": 19,
+          "mean_mae_ms_survived": null
+        },
+        {
+          "tier": "Hand-Assembled",
+          "sigma_mm": 1.0,
+          "sigma_deg": 0.5,
+          "exact_seq_survival_pct": 0.0,
+          "tight_timing_survival_pct": 0.0,
+          "mean_correct_prefix": 8.32,
+          "n_target": 19,
+          "mean_mae_ms_survived": null
+        }
+      ]
+    },
+    "Short Coaster (Tetris, 19n)": {
+      "n_notes": 19,
+      "n_bars": 13,
+      "lyapunov": {
+        "n_bounces": 19,
+        "lyapunov_per_bounce": 0.3745,
+        "amplification_per_bounce": 1.454,
+        "curve_first_30": [
+          {
+            "bounce": 1,
+            "mean_amp": 4.03
+          },
+          {
+            "bounce": 2,
+            "mean_amp": 5.92
+          },
+          {
+            "bounce": 3,
+            "mean_amp": 11.17
+          },
+          {
+            "bounce": 4,
+            "mean_amp": 1.83
+          },
+          {
+            "bounce": 5,
+            "mean_amp": 18.22
+          },
+          {
+            "bounce": 6,
+            "mean_amp": 3.97
+          },
+          {
+            "bounce": 7,
+            "mean_amp": 25.16
+          },
+          {
+            "bounce": 8,
+            "mean_amp": 177.74
+          },
+          {
+            "bounce": 9,
+            "mean_amp": 60.38
+          },
+          {
+            "bounce": 10,
+            "mean_amp": 161.49
+          },
+          {
+            "bounce": 11,
+            "mean_amp": 385.7
+          },
+          {
+            "bounce": 12,
+            "mean_amp": 2724.6
+          },
+          {
+            "bounce": 13,
+            "mean_amp": 1619.09
+          },
+          {
+            "bounce": 14,
+            "mean_amp": 2283.05
+          },
+          {
+            "bounce": 15,
+            "mean_amp": 78.68
+          },
+          {
+            "bounce": 16,
+            "mean_amp": 80.07
+          },
+          {
+            "bounce": 17,
+            "mean_amp": 1215.27
+          },
+          {
+            "bounce": 18,
+            "mean_amp": 2152.38
+          },
+          {
+            "bounce": 19,
+            "mean_amp": 3814.11
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "CNC Machined",
+          "sigma_mm": 0.05,
+          "sigma_deg": 0.02,
+          "exact_seq_survival_pct": 2.0,
+          "tight_timing_survival_pct": 2.0,
+          "mean_correct_prefix": 10.56,
+          "n_target": 19,
+          "mean_mae_ms_survived": 3.86
+        },
+        {
+          "tier": "Laser-Cut Acrylic",
+          "sigma_mm": 0.15,
+          "sigma_deg": 0.08,
+          "exact_seq_survival_pct": 0.0,
+          "tight_timing_survival_pct": 0.0,
+          "mean_correct_prefix": 9.07,
+          "n_target": 19,
+          "mean_mae_ms_survived": null
+        },
+        {
+          "tier": "Fine 3D Print",
+          "sigma_mm": 0.3,
+          "sigma_deg": 0.15,
+          "exact_seq_survival_pct": 0.0,
+          "tight_timing_survival_pct": 0.0,
+          "mean_correct_prefix": 8.23,
+          "n_target": 19,
+          "mean_mae_ms_survived": null
+        },
+        {
+          "tier": "Standard 3D Print",
+          "sigma_mm": 0.5,
+          "sigma_deg": 0.25,
+          "exact_seq_survival_pct": 0.0,
+          "tight_timing_survival_pct": 0.0,
+          "mean_correct_prefix": 7.9,
+          "n_target": 19,
+          "mean_mae_ms_survived": null
+        },
+        {
+          "tier": "Hand-Assembled",
+          "sigma_mm": 1.0,
+          "sigma_deg": 0.5,
+          "exact_seq_survival_pct": 0.0,
+          "tight_timing_survival_pct": 0.0,
+          "mean_correct_prefix": 6.83,
+          "n_target": 19,
+          "mean_mae_ms_survived": null
+        }
+      ]
+    },
+    "Long Coaster (Tetris Full, 90n)": {
+      "n_notes": 90,
+      "n_bars": 66,
+      "lyapunov": {
+        "n_bounces": 90,
+        "lyapunov_per_bounce": 0.1802,
+        "amplification_per_bounce": 1.197,
+        "curve_first_30": [
+          {
+            "bounce": 1,
+            "mean_amp": 2.32
+          },
+          {
+            "bounce": 2,
+            "mean_amp": 3.74
+          },
+          {
+            "bounce": 3,
+            "mean_amp": 3.32
+          },
+          {
+            "bounce": 4,
+            "mean_amp": 2.77
+          },
+          {
+            "bounce": 5,
+            "mean_amp": 1.96
+          },
+          {
+            "bounce": 6,
+            "mean_amp": 1.44
+          },
+          {
+            "bounce": 7,
+            "mean_amp": 0.98
+          },
+          {
+            "bounce": 8,
+            "mean_amp": 4.82
+          },
+          {
+            "bounce": 9,
+            "mean_amp": 5.64
+          },
+          {
+            "bounce": 10,
+            "mean_amp": 8.38
+          },
+          {
+            "bounce": 11,
+            "mean_amp": 13.39
+          },
+          {
+            "bounce": 12,
+            "mean_amp": 14.36
+          },
+          {
+            "bounce": 13,
+            "mean_amp": 4.22
+          },
+          {
+            "bounce": 14,
+            "mean_amp": 4.07
+          },
+          {
+            "bounce": 15,
+            "mean_amp": 6.89
+          },
+          {
+            "bounce": 16,
+            "mean_amp": 10.6
+          },
+          {
+            "bounce": 17,
+            "mean_amp": 7.55
+          },
+          {
+            "bounce": 18,
+            "mean_amp": 21.53
+          },
+          {
+            "bounce": 19,
+            "mean_amp": 22.26
+          },
+          {
+            "bounce": 20,
+            "mean_amp": 22.95
+          },
+          {
+            "bounce": 21,
+            "mean_amp": 50.07
+          },
+          {
+            "bounce": 22,
+            "mean_amp": 22.98
+          },
+          {
+            "bounce": 23,
+            "mean_amp": 92.56
+          },
+          {
+            "bounce": 24,
+            "mean_amp": 129.01
+          },
+          {
+            "bounce": 25,
+            "mean_amp": 185.0
+          },
+          {
+            "bounce": 26,
+            "mean_amp": 33.15
+          },
+          {
+            "bounce": 27,
+            "mean_amp": 91.12
+          },
+          {
+            "bounce": 28,
+            "mean_amp": 178.39
+          },
+          {
+            "bounce": 29,
+            "mean_amp": 148.24
+          },
+          {
+            "bounce": 30,
+            "mean_amp": 58.16
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "CNC Machined",
+          "sigma_mm": 0.05,
+          "sigma_deg": 0.02,
+          "exact_seq_survival_pct": 0.0,
+          "tight_timing_survival_pct": 0.0,
+          "mean_correct_prefix": 17.0,
+          "n_target": 90,
+          "mean_mae_ms_survived": null
+        },
+        {
+          "tier": "Laser-Cut Acrylic",
+          "sigma_mm": 0.15,
+          "sigma_deg": 0.08,
+          "exact_seq_survival_pct": 0.0,
+          "tight_timing_survival_pct": 0.0,
+          "mean_correct_prefix": 10.96,
+          "n_target": 90,
+          "mean_mae_ms_survived": null
+        },
+        {
+          "tier": "Fine 3D Print",
+          "sigma_mm": 0.3,
+          "sigma_deg": 0.15,
+          "exact_seq_survival_pct": 0.0,
+          "tight_timing_survival_pct": 0.0,
+          "mean_correct_prefix": 9.56,
+          "n_target": 90,
+          "mean_mae_ms_survived": null
+        },
+        {
+          "tier": "Standard 3D Print",
+          "sigma_mm": 0.5,
+          "sigma_deg": 0.25,
+          "exact_seq_survival_pct": 0.0,
+          "tight_timing_survival_pct": 0.0,
+          "mean_correct_prefix": 8.2,
+          "n_target": 90,
+          "mean_mae_ms_survived": null
+        },
+        {
+          "tier": "Hand-Assembled",
+          "sigma_mm": 1.0,
+          "sigma_deg": 0.5,
+          "exact_seq_survival_pct": 0.0,
+          "tight_timing_survival_pct": 0.0,
+          "mean_correct_prefix": 8.08,
+          "n_target": 90,
+          "mean_mae_ms_survived": null
+        }
+      ]
+    }
+  },
+  "robust_polish_comparison": {
+    "n_chambers": 9,
+    "by_tier": [
+      {
+        "tier": "CNC Machined",
+        "sigma_mm": 0.05,
+        "sigma_deg": 0.02,
+        "standard_survival_pct": 55.5,
+        "robust_survival_pct": 66.6,
+        "gain_pts": 11.1
+      },
+      {
+        "tier": "Laser-Cut Acrylic",
+        "sigma_mm": 0.15,
+        "sigma_deg": 0.08,
+        "standard_survival_pct": 51.0,
+        "robust_survival_pct": 62.1,
+        "gain_pts": 11.1
+      },
+      {
+        "tier": "Fine 3D Print",
+        "sigma_mm": 0.3,
+        "sigma_deg": 0.15,
+        "standard_survival_pct": 46.8,
+        "robust_survival_pct": 55.0,
+        "gain_pts": 8.2
+      },
+      {
+        "tier": "Standard 3D Print",
+        "sigma_mm": 0.5,
+        "sigma_deg": 0.25,
+        "standard_survival_pct": 43.5,
+        "robust_survival_pct": 53.3,
+        "gain_pts": 9.8
+      },
+      {
+        "tier": "Hand-Assembled",
+        "sigma_mm": 1.0,
+        "sigma_deg": 0.5,
+        "standard_survival_pct": 38.1,
+        "robust_survival_pct": 49.6,
+        "gain_pts": 11.5
+      }
+    ],
+    "std_mean_lyapunov": 0.0075,
+    "rob_mean_lyapunov": 0.0066,
+    "std_mean_max_edge_ratio": 0.649,
+    "rob_mean_max_edge_ratio": 0.663
+  },
+  "passive_blueprint": {
+    "svg_path": "paper/results/fabrication_blueprint.svg",
+    "n_bars": 3,
+    "n_notes": 7,
+    "max_restitution": 0.94,
+    "tiers": [
+      {
+        "tier": "CNC Machined",
+        "sigma_mm": 0.05,
+        "sigma_deg": 0.02,
+        "exact_seq_survival_pct": 100.0,
+        "tight_timing_survival_pct": 100.0,
+        "mean_correct_prefix": 7.0,
+        "n_target": 7,
+        "mean_mae_ms_survived": 5.99
+      },
+      {
+        "tier": "Laser-Cut Acrylic",
+        "sigma_mm": 0.15,
+        "sigma_deg": 0.08,
+        "exact_seq_survival_pct": 100.0,
+        "tight_timing_survival_pct": 98.3,
+        "mean_correct_prefix": 7.0,
+        "n_target": 7,
+        "mean_mae_ms_survived": 6.78
+      },
+      {
+        "tier": "Fine 3D Print",
+        "sigma_mm": 0.3,
+        "sigma_deg": 0.15,
+        "exact_seq_survival_pct": 100.0,
+        "tight_timing_survival_pct": 77.5,
+        "mean_correct_prefix": 7.0,
+        "n_target": 7,
+        "mean_mae_ms_survived": 7.98
+      },
+      {
+        "tier": "Standard 3D Print",
+        "sigma_mm": 0.5,
+        "sigma_deg": 0.25,
+        "exact_seq_survival_pct": 100.0,
+        "tight_timing_survival_pct": 47.5,
+        "mean_correct_prefix": 7.0,
+        "n_target": 7,
+        "mean_mae_ms_survived": 10.84
+      },
+      {
+        "tier": "Hand-Assembled",
+        "sigma_mm": 1.0,
+        "sigma_deg": 0.5,
+        "exact_seq_survival_pct": 90.8,
+        "tight_timing_survival_pct": 30.0,
+        "mean_correct_prefix": 6.84,
+        "n_target": 7,
+        "mean_mae_ms_survived": 13.76
+      }
+    ]
+  }
+}

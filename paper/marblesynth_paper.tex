@@ -1,0 +1,233 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{xcolor}
+
+\title{\textbf{MarbleSynth: Inverse Design of Static-Bar Gravity Marble Instruments via Differentiable Pinball Optimization and RL-Guided Lookahead Search}}
+
+\author{MarbleSynth Research Sandbox}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We address the inverse design of \emph{static-bar gravity marble instruments}: given an arbitrary symbolic musical score $\{(t_k, p_k)\}_{k=1}^{N}$, synthesize a 2D arrangement of rigid, motionless pitch-tuned bars and a single marble launcher such that one freely falling marble under Earth gravity ($g = -9.81\text{ m/s}^2$) plays every note on pitch and on time while aggressively reusing physical bars.
+Unlike trivial one-bar-per-note cascades, bar reuse couples discrete combinatorial routing with chaotic continuous rigid-body dynamics: small placement changes trigger cascading misses and zero-gradient basins.
+We present a unified neuro-symbolic framework combining (1)~an exact analytical continuous-collision-detection (CCD) physics engine with a 6-tier closed-form static-bar reuse algebra, (2)~\textsc{SharedBarSynth-49M}, a Transformer warm-starter paired with a CUDA-Graph differentiable polisher for tight 1-bar-per-pitch chambers ($U = 3\text{--}7$), (3)~\textsc{MarblePilotRL}, a 2.23M-parameter policy-value network trained via PPO and AlphaZero-style Expert Iteration to guide Synchronous-$k$ Beam Search on long scores up to 149 notes, and (4)~\textsc{RobustPolish}, a Common-Random-Numbers (CRN) domain-randomized differentiable optimizer that maximizes physical manufacturing survival under realistic fabrication tolerances.
+Across 32 held-out tight chambers at equal ${\sim}700\text{ ms}$ GPU budget, \textsc{SharedBarSynth-49M} achieves \textbf{78.1\%} exact blind-CCD match (\textbf{13.1 ms} MAE) versus \textbf{46.9\%} (\textbf{49.1 ms}) for a classical musical prior and \textbf{37.5\%} for random initialization.
+Across 30 held-out scores spanning 16--149 notes at equal wall-clock budget, \textsc{MarblePilotRL} + Sync-$k$ Beam solves \textbf{96.7\%} (29/30) with \textbf{27.3\%} mean static bars saved and \textbf{0.015 ms} timing MAE---including \textbf{90\%} on long 90--149 note pieces where a strong non-neural heuristic beam solves \textbf{0\%} (0/10) and random beam solves \textbf{10\%} (1/10).
+Finally, Monte-Carlo fabrication stress tests quantify an empirical Lyapunov horizon of ${\sim}10\text{--}17$ bounces for open-loop tabletop builds, while \textsc{RobustPolish} improves survival by \textbf{+8.2 to +11.5 percentage points} across CNC, laser-cut, and 3D-print tiers, yielding a 100\% passive ($e \le 0.94$) 3-bar, 7-note millimeter-scale blueprint with \textbf{100\%} laser-cut and \textbf{100\%} standard 3D-print survival.
+\end{abstract}
+
+\section{Introduction}
+Designing physical mechanisms that convert gravitational potential energy into precisely timed musical performances---from gallery marble machines to acoustic kinetic sculptures---presents a demanding inverse physics problem.
+If each note is assigned a dedicated bar in a monotonic cascade, the problem reduces to local ballistic chaining, but a 149-note melody balloons to 148 physical bars spanning over 300 meters.
+Compressing the instrument by requiring a \emph{single marble} to repeatedly ricochet onto \emph{static, motionless bars} introduces two severe challenges:
+\begin{enumerate}
+    \item \textbf{Chaotic non-convexity:} Under repeated reflections, perturbations amplify exponentially with bounce count. Gradient-based differentiable physics optimizers collapse into zero-gradient basins whenever a trial bounce misses a bar.
+    \item \textbf{Long-horizon geometric dead ends:} On 50--150 note scores, myopic search that greedily maximizes immediate bar reuse quickly traps the marble in dense bar clusters where no collision-free trajectory exists for future notes.
+\end{enumerate}
+
+We tackle both challenges without cheating: every synthesized sculpture uses strictly motionless static bars, zero silent redirect bumpers in 1-marble modes, and is verified by a blind global continuous-collision-detection (CCD) simulator (mirrored bit-for-bit in an event-driven JavaScript browser engine with $0.000000\text{ ms}$ drift).
+Our core contributions are:
+\begin{itemize}
+    \item \textbf{6-Tier Exact-CCD Static-Bar Reuse Algebra:} Analytical closed-form primitives for direct reuse, double reuse, back-to-back repeated-note \emph{Self-Trampolines}, forward-cone 2-hop bank shots, multi-hop boomerang loops, and fixed-entry Levenberg--Marquardt chambers.
+    \item \textbf{Neural Warm-Start \& RL-Guided Sync-$k$ Beam:} Equal-budget ablations proving that neural priors lift tight-chamber solve rate by +31.2 pts (78.1\% vs.\ 46.9\%) and that combining learned policy-value guidance (\textsc{MarblePilotRL}) with Synchronous-$k$ Beam Search lifts long-song solve rate from 0--10\% (non-neural search or raw RL alone) to \textbf{90\%} (96.7\% overall).
+    \item \textbf{Physical Realizability \& CRN Robustness Polish:} Empirical Lyapunov sensitivity curves across five manufacturing tolerance tiers, a Common-Random-Numbers differentiable optimizer (\textsc{RobustPolish}) gaining +8.2 to +11.5 pts in physical build survival, and a ready-to-fabricate 100\% passive 1:1 millimeter-scale SVG blueprint.
+\end{itemize}
+
+\section{Related Work}
+\paragraph{Differentiable Rigid-Body Physics and Inverse Design.}
+Differentiable physics engines enable gradient-based optimization of trajectories and mechanism geometry~\cite{hu2020difftaichi,degrave2019differentiable}. However, contact discontinuities and chaotic multi-bounce reflections limit purely local optimization to short horizons unless paired with global initializers. Our CUDA-Graph differentiable polisher solves analytical quadratic roots per bounce and relies on a learned Transformer initializer (\textsc{SharedBarSynth-49M}) to land inside valid basins of attraction.
+
+\paragraph{Computational Acoustic Fabrication.}
+Prior graphics work optimizes static geometries for targeted acoustic vibration modes---such as metallophone bars, bells, and wind instruments~\cite{bharaj2015computational,musialski2016non}---primarily focusing on spectral tuning of isolated parts. In contrast, MarbleSynth optimizes the \emph{coupled multi-bounce spatial trajectory} of a single passive projectile hitting static pitch-tuned bars in exact musical rhythm.
+
+\paragraph{Neuro-Symbolic Search and Expert Iteration.}
+Combining neural policy-value networks with structured tree or beam search has proven effective in combinatorial planning~\cite{silver2017mastering,anthony2017thinking}. We extend AlphaZero-style Expert Iteration to continuous-discrete rigid-body design, where each discrete action corresponds to a verified multi-note analytical physics primitive.
+
+\section{Analytical CCD Physics and 6-Tier Reuse Algebra}
+A marble of radius $R_m = 0.11\text{ m}$ moves under gravity $\mathbf{g} = (0, -9.81)\text{ m/s}^2$ among rigid bars of half-thickness $h_b = 0.045\text{ m}$ (effective collision radius $R = R_m + h_b = 0.155\text{ m}$).
+Each musical bar $b_i = (x_i, y_i, \theta_i, e_i, p_i, L_i)$ has pitch-proportional half-length $L_i \in [0.30, 0.64]\text{ m}$, tangent $\mathbf{u}_i = (\cos\theta_i, \sin\theta_i)$, and normal $\mathbf{n}_i = (-\sin\theta_i, \cos\theta_i)$.
+
+\paragraph{Exact Flat-Face Quadratic Roots.}
+Along a ballistic segment $\mathbf{p}(\tau) = \mathbf{p}_0 + \mathbf{v}_0 \tau + \frac{1}{2}\mathbf{g}\tau^2$, signed distance to bar $b_i$'s flat faces satisfies the exact quadratic equation:
+\begin{equation}
+    \tfrac{1}{2}(g \, n_{i,y})\tau^2 + (\mathbf{v}_0 \cdot \mathbf{n}_i)\tau + \big((\mathbf{p}_0 - \mathbf{c}_i)\cdot\mathbf{n}_i \mp R\big) = 0.
+\end{equation}
+Valid impacts satisfy incoming normal velocity $v_n = -\mathbf{v}(\tau)\cdot\mathbf{n}_{\text{face}} > 0$ and flat-face contact $|s| = |(\mathbf{p}(\tau)-\mathbf{c}_i)\cdot\mathbf{u}_i| \le L_i$. Endcap impacts are checked via exact parabolic AABB culling and 20-step bisection. Post-impact velocity follows $\mathbf{v}^+ = \mathbf{v}^- + (1+e_i)v_n\mathbf{n}_{\text{face}}$.
+
+\paragraph{6-Tier Closed-Form Static-Bar Reuse.}
+At note $k$, given the marble's ballistic arrival $(\mathbf{h}_k, \mathbf{v}_k^-)$ at $t_k$, our move generator constructs up to 24 globally arc-clear candidates across six exact-CCD tiers:
+\begin{enumerate}
+    \item \textbf{Direct Reuse ($k \to b_{\text{old}}$ at $k{+}1$):} Solves closed-form bar pose $b_k$ via $\Delta\mathbf{v} = \mathbf{v}_{\text{req}} - \mathbf{v}_k^-$, $\mathbf{n} = \Delta\mathbf{v}/\|\Delta\mathbf{v}\|$, $e = \|\Delta\mathbf{v}\|/v_n - 1$ to aim directly at an existing matching-pitch bar $b_{\text{old}}$ within a 60-bar spatial window (+1 bar saved).
+    \item \textbf{Double Reuse ($k \to b_{\text{old},1} \to b_{\text{old},2}$):} Chains a direct reuse into a second existing bar (or back onto $b_k$) at $k{+}2$ (+2 bars saved).
+    \item \textbf{Closed-Form Self-Trampoline ($p_k = p_{k+1}$):} For back-to-back repeated notes, returning to the same flat face after $\Delta t = t_{k+1}-t_k$ yields an exact 1D analytical solution for any tilt $\theta \in [-1.18, 1.18]\text{ rad}$:
+    \begin{equation}
+        e(\theta) = \frac{\tfrac{1}{2}|g|\cos\theta\,\Delta t}{v_n(\theta)}, \quad \Delta s(\theta) = v_t\Delta t + \tfrac{1}{2}(g\sin\theta)\Delta t^2.
+    \end{equation}
+    Centering $b_k$ at offset $-\frac{1}{2}\Delta s$ places both impacts symmetrically inside $[-0.67 L_k, +0.67 L_k]$ with $0.000\text{ ms}$ error, with optional chaining to $k{+}2$ (+1 to +2 bars saved).
+    \item \textbf{2-Hop Bank Shots ($k \to \text{staging}_{k+1} \to b_{\text{old}}$ at $k{+}2$):} Forward-cone and upper-dome staging bounces routing through one new bar back onto an existing bar (plus bonus $k{+}3$ chaining).
+    \item \textbf{Multi-Hop Boomerang Loops ($A_k \to X_1 \dots X_{m-1} \to A_{k+m}$):} Horseshoe sequences for $m \in \{2,\dots,6\}$ returning to the newly placed bar $A_k$.
+    \item \textbf{Fixed-Entry Smooth-LM Static Chambers:} Local Levenberg--Marquardt optimization over $U \le 3$ static bars spanning $L \in \{4,5,6\}$ notes (enabled on short pieces $N \le 32$).
+\end{enumerate}
+
+\section{Hybrid Neural-Symbolic Synthesis}
+
+\subsection{Tight Chambers: SharedBarSynth-49M + CUDA-Graph Polish}
+For tight 1-bar-per-pitch chambers ($U = 3\text{--}7$ unique bars, $N > U$ notes), we train \textsc{SharedBarSynth-49M} (48.78M-parameter Transformer) via supervised training on harvested physical chambers followed by GRPO reinforcement learning directly on blind-CCD exact-match reward.
+At inference, the model proposes $B = 64$ parallel warm-start configurations that are refined in a single fixed-shape \texttt{torch.cuda.CUDAGraph} (\textsc{CUDAGraphSharedPolisher}, 180 Adam steps in ${\sim}700\text{ ms}$ total on an RTX 5070 Ti), minimizing analytical bounce timing error, bar-edge margin, bar overlap, and non-target arc clearance.
+
+\subsection{Long Scores: MarblePilotRL + Synchronous-$k$ Beam Search}
+For arbitrary 15--150 note scores, we train \textsc{MarblePilotRL} (2.23M-parameter Transformer note-lookahead encoder + candidate-attention actor-critic) via PPO followed by multi-round AlphaZero-style Expert Iteration distilling high-reuse beam trajectories and discounted returns back into $(\pi_\phi, V_\phi)$.
+Because multi-hop reuse actions advance $k$ by $+2$ to $+7$ notes while single steps advance by $+1$, standard step-synchronous beam search unfairly compares partial trajectories at different notes.
+We instead introduce \textbf{Synchronous-$k$ Beam Search}, bucketing active states by exact note index $k$, applying ancestor-diverse pruning (at most 2 children per parent), and reserving 2 beam slots explicitly for highest RL survival value $V_\phi(s)$ to prevent geometric dead ends inside cluster-anchored full-height rooms.
+
+\section{Fabrication Tolerance and CRN Robustness Polish}
+To bridge simulation and physical fabrication, we apply Froude gravitational scaling ($s = 0.10$ tabletop scale: $1\text{ world unit} = 100\text{ mm}$, $22\text{ mm}$ steel/glass marble, $60\text{--}128\text{ mm}$ keys, ${\sim}400\times 350\text{ mm}$ backboard). Angle ($\sigma_\theta$) and restitution ($\sigma_e$) tolerances are scale-invariant.
+
+We evaluate five realistic fabrication tiers (Table~\ref{tab:robust}) via blind-CCD Monte-Carlo perturbations and measure the empirical per-bounce Lyapunov divergence $\lambda = \mathbb{E}[\log(\|\delta\mathbf{h}_{k+1}\|/\|\delta\mathbf{h}_k\|)]$.
+To maximize real-world build yield, we introduce \textbf{CRN Robustness-Aware Differentiable Polish} (\textsc{RobustPolish}): each candidate design is broadcast across $M = 16$ clones perturbed by \emph{Common Random Numbers} (fixed stratified fabrication noise draws $(\epsilon_{xy}, \epsilon_\theta, \epsilon_e)$ across iterations, giving Adam a smooth, non-flickering robustness landscape). We jointly minimize nominal and expected perturbed timing MSE, bar-center margin $\operatorname{ReLU}(|s|/L - 0.35)^2$, and inter-clone sensitivity variance $\operatorname{Var}_m(t_m) + \operatorname{Var}_m(s_m/L)$, with an optional 100\% passive constraint ($e \le 0.94$, eliminating any active/trampoline hardware).
+
+\section{Experiments and Ablations}
+All experiments run on a single NVIDIA RTX 5070 Ti GPU and are strictly verified with blind global CCD (zero voice isolation, zero silent bumpers, $\le 5\text{ ms}$ all-green threshold on arbitrary scores).
+
+\subsection{Experiment A: Equal-Budget NN vs.\ Non-NN on 30 Held-Out Scores}
+We evaluate 30 held-out scores across Short (16--20 notes), Medium (44--56 notes), and Long (90--149 notes, including \emph{Tetris Full} 90n and \emph{Grand Coaster} 149n) under identical 6-tier physics moves and wall-clock budgets (3.0s / 6.5s / 11.0s).
+We compare against three non-neural baselines---including a strong hand-crafted heuristic Sync-$k$ beam using the exact same 28-dimensional candidate lookahead features---and raw \textsc{MarblePilotRL} without search (Table~\ref{tab:exp_a}).
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Experiment A (30 Held-Out Scores, Compact Mode, Equal Wall-Clock Budget).} Solve rate (\%) and mean static bars saved among solved songs (and effective bars saved across all songs). Non-neural beam search matches RL on short pieces but collapses to 0--10\% on long 90--149 note pieces due to geometric dead ends; neither search without RL nor RL without search solves long scores.}
+\label{tab:exp_a}
+\small
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Method} & \textbf{Short (10)} & \textbf{Medium (10)} & \textbf{Long (10)} & \textbf{All Solve} & \textbf{Saved (Solved)} & \textbf{Eff.\ Saved} & \textbf{MAE (ms)} \\
+ & Solve / Saved & Solve / Saved & Solve / Saved & (\%) & (\%) & (All 30, \%) & \\
+\midrule
+Non-NN: Cascade (1 bar/note)          & 100\% / 0.0\%  & 100\% / 0.0\%  & 100\% / 0.0\%  & 100.0 & 0.00  & 0.00  & 0.000 \\
+Non-NN: Random Sync-$k$ Beam          & 100\% / 25.0\% & 60\% / 25.0\%  & 10\% / 17.8\%  & 56.7  & 24.56 & 13.92 & 0.011 \\
+Non-NN: Strong Heuristic Sync-$k$ Beam & 100\% / 27.3\% & 20\% / 26.9\%  & 0\% / --       & 40.0  & 27.21 & 10.88 & 0.020 \\
+NN Only: Raw \textsc{MarblePilotRL}   & 100\% / 24.3\% & 70\% / 16.9\%  & 0\% / --       & 56.7  & 21.26 & 12.05 & 0.008 \\
+\midrule
+\textbf{OURS: \textsc{MarblePilotRL} + Sync-$k$ Beam} & \textbf{100\% / 28.5\%} & \textbf{100\% / 27.8\%} & \textbf{90\% / 25.3\%} & \textbf{96.7} & \textbf{27.26} & \textbf{26.36} & \textbf{0.015} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The breakdown reveals a crisp horizon effect: on Short pieces (16--20 notes), Non-NN Heuristic Beam (100\% solve, 27.3\% saved) nearly matches \textsc{MarblePilotRL} + Beam (100\%, 28.5\%). However, on Medium pieces the heuristic collapses to 20\% solve rate, and on Long pieces (90--149 notes) Non-NN Heuristic Beam solves \textbf{0/10}, Random Beam solves \textbf{1/10}, and Raw RL without beam solves \textbf{0/10}. Combining learned survival values $V_\phi(s)$ and policy priors with Sync-$k$ Beam solves \textbf{9/10} long pieces (**25.3\%** bars saved, shrinking mean width from 120.0 m to 47.3 m) and **29/30 (96.7\%)** overall at **0.015 ms** MAE.
+
+\subsection{Experiment B: Tight 1-Bar-per-Pitch Chambers}
+On 32 held-out tight chambers ($U = 3\text{--}7$ unique shared bars, 0 bumpers, equal $B = 64 \times 180$ CUDA-Graph polish steps), \textsc{SharedBarSynth-49M-RL} lifts exact blind-CCD match by \textbf{+31.2 pts} over the classical musical chamber prior and reduces timing MAE by \textbf{3.7$\times$} (Table~\ref{tab:exp_b}).
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Experiment B (32 Held-Out Tight Chambers, $U=3\text{--}7$, Equal 64$\times$ GPU Polish).}}
+\label{tab:exp_b}
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Method} & \textbf{Exact} & \textbf{Pitch} & \textbf{MAE} & \textbf{Time} \\
+ & (\%) & (\%) & (ms) & (ms) \\
+\midrule
+Non-NN: Random-Init + CG       & 37.5 & 80.7 & 61.90 & 666 \\
+Non-NN: Musical-Prior + CG     & 46.9 & 79.0 & 49.08 & 668 \\
+\textbf{OURS: SharedBar-49M-RL + CG} & \textbf{78.1} & \textbf{93.2} & \textbf{13.13} & 765 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Experiment C: 6-Tier Physics Move Ablation}
+Progressively enabling exact-CCD reuse tiers across 12 stratified songs (4 Short, 4 Medium, 4 Long) shows how each primitive contributes to compression and footprint reduction (Table~\ref{tab:exp_c}): Direct Reuse immediately delivers 21.0\% compression and halves width ($63.0\text{ m} \to 33.3\text{ m}$), 2-Hop Bank Shots push savings to 24.0\% ($25.7\text{ m}$), and Boomerang Loops reach 27.4\% savings ($17.7\text{ m}$, $3.6\times$ narrower than Cascade).
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Experiment C (6-Tier Physics Primitive Ablation, 12 Stratified Songs).}}
+\label{tab:exp_c}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Enabled Move Tiers} & \textbf{Solve (\%)} & \textbf{Saved (\%)} & \textbf{Width (m)} \\
+\midrule
+T0: Cascade (No Reuse)         & 100.0 & 0.00  & 63.0 \\
+T1: + Direct Reuse             & 100.0 & 20.95 & 33.3 \\
+T2: + Double Reuse             & 100.0 & 22.40 & 30.4 \\
+T3: + Self-Trampoline          & 100.0 & 21.40 & 32.3 \\
+T4: + 2-Hop Bank Shots         & 100.0 & 23.95 & 25.7 \\
+T5: + Boomerang Loops          & 83.3  & 27.38 & 17.7 \\
+T6: + Static LM Chambers (Full) & 91.7 & 26.78 & 25.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Experiment D: Lyapunov Horizon and Fabrication Robustness}
+Perturbing long coasters reveals an empirical Lyapunov divergence of $\lambda = 0.351/\text{bounce}$ ($\times 1.421$/bounce) on \emph{Interstellar} (19n, mean CNC prefix $11.03$ bounces), $\lambda = 0.375/\text{bounce}$ on \emph{Tetris} (19n, $10.56$ bounces), and a gentler $\lambda = 0.180/\text{bounce}$ ($\times 1.197$/bounce) on \emph{Tetris Full} (90n, mean CNC prefix $17.00$ bounces, Laser-Cut $10.96$ bounces).
+Thus, open-loop single-marble tabletop builds exhibit a fundamental physical horizon of ${\sim}10\text{--}17$ bounces without re-centering gates.
+
+Within the fabricable 7--8 bounce chamber regime (Table~\ref{tab:robust}), \textsc{RobustPolish} yields consistent \textbf{+8.2 to +11.5 pt} survival gains over standard differentiable polish across all five manufacturing tiers (with individual chambers jumping from 0.0\% to 98.7\% Laser-Cut survival). Enforcing passive restitutions ($e \le 0.94$) yields a 100\% passive 3-bar, 7-note millimeter-scale blueprint ($431 \times 640\text{ mm}$, $22\text{ mm}$ marble) achieving \textbf{100.0\%} survival under CNC, Laser-Cut, Fine 3D-Print, and Standard 3D-Print tolerances, and \textbf{90.8\%} even when hand-assembled ($\pm 1.0\text{ mm}, \pm 0.5^\circ$).
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Experiment D (Physical Manufacturing Survival, 150 Blind-CCD Perturbed Builds per Chamber, 1:10 Tabletop Scale).}}
+\label{tab:robust}
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Fabrication Tier} & \textbf{Std.} & \textbf{Robust} & \textbf{Gain} & \textbf{Passive} \\
+($\sigma_{xy}$ / $\sigma_\theta$ / $\sigma_e$) & \textbf{Polish} & \textbf{Polish} & \textbf{(pts)} & \textbf{Hero} \\
+\midrule
+CNC (0.05mm / 0.02$^\circ$ / 0.2\%)      & 55.5\% & \textbf{66.6\%} & +11.1 & \textbf{100.0\%} \\
+Laser-Cut (0.15mm / 0.08$^\circ$ / 0.5\%) & 51.0\% & \textbf{62.1\%} & +11.1 & \textbf{100.0\%} \\
+Fine 3D (0.30mm / 0.15$^\circ$ / 1.0\%)   & 46.8\% & \textbf{55.0\%} & +8.2  & \textbf{100.0\%} \\
+Std.\ 3D (0.50mm / 0.25$^\circ$ / 1.5\%)  & 43.5\% & \textbf{53.3\%} & +9.8  & \textbf{100.0\%} \\
+Hand (1.00mm / 0.50$^\circ$ / 2.0\%)      & 38.1\% & \textbf{49.6\%} & +11.5 & \textbf{90.8\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Limitations and Future Work}
+Three physical gaps remain before fabricating full 2-minute real-world sculptures:
+(1)~\emph{Open-loop Lyapunov horizon:} beyond ${\sim}12\text{--}17$ consecutive bounces, manufacturing noise inevitably diverges; physically realizing 90--150 note coasters will require periodic passive V-funnel re-centering chutes or synchronized multi-marble relays.
+(2)~\emph{Passive-only long coasters:} while our 3-bar hero chamber is strictly passive ($e \le 0.94$), our long-coaster solver currently permits trampoline bars ($e \in [0.28, 1.24]$); restricting long coasters to strictly passive hardware ($e \le 0.90$) requires downward stair-stepped vertical height budgets.
+(3)~\emph{3D aerodynamics and spin:} our 2D rigid-body model neglects marble angular momentum transfer and air drag, which can be folded directly into the differentiable simulator in future work.
+As an optional studio front-end, our interactive web interface also supports symbolic MIDI upload and live browser replay with $0.000000\text{ ms}$ physics parity.
+
+\begin{thebibliography}{9}
+\bibitem{hu2020difftaichi}
+Y.~Hu, L.~Anderson, T.-M.~Li, Q.~Sun, N.~Carr, J.~Ragan-Kelley, and F.~Durand.
+\newblock DiffTaichi: Differentiable programming for physical simulation.
+\newblock In \emph{ICLR}, 2020.
+
+\bibitem{degrave2019differentiable}
+J.~Degrave, M.~Hermans, J.~Dambre, and F.~Wyffels.
+\newblock A differentiable physics engine for deep learning in robotics.
+\newblock \emph{Frontiers in Neurorobotics}, 13:6, 2019.
+
+\bibitem{bharaj2015computational}
+G.~Bharaj, D.~I.~W.~Levin, J.~Tompkin, Y.~Fei, H.~Pfister, W.~Matusik, and C.~Zheng.
+\newblock Computational design of metallophone contact sounds.
+\newblock \emph{ACM Trans.\ Graph.\ (SIGGRAPH Asia)}, 34(6), 2015.
+
+\bibitem{musialski2016non}
+P.~Musialski, C.~Hafner, F.~Rist, M.~Birsak, M.~Wimmer, and L.~Kobbelt.
+\newblock Non-linear shape optimization using local subspace projections.
+\newblock \emph{ACM Trans.\ Graph.\ (SIGGRAPH)}, 35(4), 2016.
+
+\bibitem{silver2017mastering}
+D.~Silver et~al.
+\newblock Mastering the game of Go without human knowledge.
+\newblock \emph{Nature}, 550:354--359, 2017.
+
+\bibitem{anthony2017thinking}
+T.~Anthony, Z.~Tian, and D.~Barber.
+\newblock Thinking fast and slow with deep learning and tree search.
+\newblock In \emph{NeurIPS}, 2017.
+\end{thebibliography}
+
+\end{document}
